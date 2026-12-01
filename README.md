@@ -1,4 +1,4 @@
-# 🎓 Academic Intelligence Dashboard
+﻿# 🎓 Academic Intelligence Dashboard
 
 A full-stack web application that automates scraping student exam results from the **Government Arts College (Autonomous), Salem-7** [SLMGACCOE eCampus portal](https://slmgaccoe.edecampus.com/student/index.php). Upload a spreadsheet, scrape results in bulk, view an interactive analytics dashboard, and chat with an AI assistant to query class performance — all from one sleek collegiate-themed interface.
 
@@ -85,8 +85,7 @@ LLM_TIMEOUT=180.0
 ### 5. Start the backend server
 
 ```bash
-cd backend
-python -m uvicorn main:app --reload
+python -m uvicorn backend.main:app --reload
 ```
 
 ### 6. Open the app in your browser

@@ -4,6 +4,16 @@ schema.py — Dynamic academic dataset schema discovery and validation.
 
 from typing import Any
 import re
+import hashlib
+
+
+def compute_dataset_id(raw_results: list[dict]) -> str:
+    """Computes a deterministic hash fingerprint representing the active dataset version."""
+    if not raw_results:
+        return "empty"
+    reg_sample = ",".join(str(r.get("register_no") or r.get("reg_no") or "") for r in raw_results[:25])
+    key = f"{len(raw_results)}:{reg_sample}:{raw_results[0].get('exam_month_year', '')}:{raw_results[0].get('degree_branch', '')}"
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
 
 
 def roman_to_int(roman: str) -> int:
@@ -38,6 +48,7 @@ class AcademicSchema:
 
     def __init__(self, raw_results: list[dict]):
         self.raw_results = raw_results or []
+        self.dataset_id = compute_dataset_id(self.raw_results)
         self.degree_branch = "Unknown"
         self.exam_month_year = "Unknown"
         self.current_semester_str = ""
@@ -175,6 +186,7 @@ class AcademicSchema:
     def to_metadata_dict(self) -> dict[str, Any]:
         """Return a compact JSON-serializable representation of the dataset schema."""
         return {
+            "dataset_id": self.dataset_id,
             "degree_branch": self.degree_branch,
             "exam_month_year": self.exam_month_year,
             "current_semester": self.current_semester_str,
