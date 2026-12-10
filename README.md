@@ -1,4 +1,4 @@
-﻿# 🎓 Academic Intelligence Dashboard
+# 🎓 Academic Intelligence Dashboard
 
 A full-stack web application that automates scraping student exam results from the **Government Arts College (Autonomous), Salem-7** [SLMGACCOE eCampus portal](https://slmgaccoe.edecampus.com/student/index.php). Upload a spreadsheet, scrape results in bulk, view an interactive analytics dashboard, and chat with an AI assistant to query class performance — all from one sleek collegiate-themed interface.
 
@@ -126,22 +126,21 @@ The **Ask AI** feature connects directly to locally hosted Ollama for natural la
 
 ## 📄 Input File Format
 
-The uploaded file must be `.xlsx` or `.csv` with **at least three required columns**:
+The uploaded file must be `.xlsx` or `.csv` with **four required columns**:
 
 | Column | Header | Format | Example |
 |--------|--------|--------|---------|
 | 1 | `reg_no` | Year + Dept code + Roll number | `24UCS250904` |
 | 2 | `dob` | Date of birth — **mm/dd/yyyy** recommended | `10/20/2006` |
 | 3 | `gender` | `Male` or `Female` (used for stats) | `Male` |
-
-An optional **`community`** column is also supported and included in the analytics report.
+| 4 | `community` | Community category (`BC`, `MBC`, `SC`, `ST`, `OC`, etc.) | `BC` |
 
 ### Example
 
 | reg_no | dob | gender | community |
 |--------|-----|--------|-----------|
-| 24UCS250904 | 10/20/2006 | Male | OBC |
-| 24UCS250905 | 11/28/2006 | Female | BC |
+| 24UCS250904 | 10/20/2006 | Male | BC |
+| 24UCS250905 | 11/28/2006 | Female | MBC |
 | 24UCS250906 | 03/15/2006 | Male | OC |
 
 > **Notes:**

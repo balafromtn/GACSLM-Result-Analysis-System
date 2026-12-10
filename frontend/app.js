@@ -2,6 +2,7 @@
  * app.js — Frontend logic for GACSLM7 Results Scraper
  */
 
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 const API_BASE = window.location.origin;
 
 // ── Light Theme (Permanent Default) ──────────────────────────────
@@ -314,30 +315,111 @@ function showError(message) {
     toast.classList.add('visible');
     setTimeout(() => { toast.classList.remove('visible'); setTimeout(() => document.body.removeChild(toast), 300); }, 5000);
 }
+}
 
-// ── Markdown Formatter for AI Responses ─────────────────────────────
-function formatMarkdown(text) {
-    if (!text) return '';
-
-    // 1. Normalize inline bullet points if model bundled them onto one line
-    // e.g., "... topper is **BALAJI M**. * **Name**: BALAJI M * **Rank**: 1"
-    let str = text
-        .replace(/([.!?:\w\)])\s+([*•\-]\s+)/, '$1\n\n$2')
-        .replace(/([.!?:\w\)])\s+([*•\-]\s+)/g, '$1\n$2')
-        .replace(/([.!?:\w\)])\s+(\d+\.\s+)/g, '$1\n$2');
-
-    const escapeHtml = (s) => s
+// ── Markdown Formatter for AI Responses (GFM Tables, Code Blocks & XSS Sanitization) ──
+function escapeHtml(str) {
+    return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+}
 
-    const lines = str.split('\n');
+function sanitizeRenderedHtml(html) {
+    return String(html)
+        .replace(/<\s*(script|iframe|object|embed|svg|style|form|meta|link)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+        .replace(/<\s*(script|iframe|object|embed|svg|style|form|meta|link)\b[^>]*\/?>/gi, '')
+        .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/(href|src)\s*=\s*(?:"\s*(?:javascript|vbscript|data\s*:\s*text\/html)[^"]*"|'\s*(?:javascript|vbscript|data\s*:\s*text\/html)[^']*')/gi, '$1="#"');
+}
+
+function formatInlineMarkdown(inlineStr) {
+    if (!inlineStr) return '';
+    // Preserve inline code spans before escaping/formatting
+    const codeTokens = [];
+    const withPlaceholders = String(inlineStr).replace(/`([^`]+)`/g, (_, code) => {
+        const idx = codeTokens.length;
+        codeTokens.push(`<code>${escapeHtml(code)}</code>`);
+        return `\u0000CODE${idx}\u0000`;
+    });
+
+    let safe = escapeHtml(withPlaceholders)
+        .replace(/\\\|/g, '|')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/gi, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+        .replace(/\[([^\]]+)\]\((?:\s*(?:javascript|vbscript|data):[^)]*)\)/gi, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/__([^_]+)__/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*([^*]+)\*([^*]|$)/g, '$1<em>$2</em>$3')
+        .replace(/(^|[^_])_([^_]+)_([^_]|$)/g, '$1<em>$2</em>$3');
+
+    safe = safe.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || '');
+    return safe;
+}
+
+function normalizeTableLine(line) {
+    return String(line).replace(/\\\|/g, '|');
+}
+
+function isTableSeparatorLine(line) {
+    const norm = normalizeTableLine(line).trim();
+    return /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(norm) || /^\|\s*:?-{2,}:?\s*\|$/.test(norm);
+}
+
+function parseTableCells(line) {
+    let norm = normalizeTableLine(line).trim();
+    if (norm.startsWith('|')) norm = norm.slice(1);
+    if (norm.endsWith('|')) norm = norm.slice(0, -1);
+    return norm.split('|').map(cell => cell.trim());
+}
+
+function parseTableAlignments(sepLine) {
+    return parseTableCells(sepLine).map(cell => {
+        const c = cell.trim();
+        if (c.startsWith(':') && c.endsWith(':')) return 'center';
+        if (c.endsWith(':')) return 'right';
+        return 'left';
+    });
+}
+
+function looksLikeTableRow(line) {
+    const norm = normalizeTableLine(line).trim();
+    return norm.includes('|') && parseTableCells(norm).length >= 2;
+}
+
+function formatMarkdown(text) {
+    if (!text) return '';
+
+    const rawLines = String(text).replace(/\r\n/g, '\n').split('\n');
+    // Unfold inline-bundled bullet lists ONLY on non-table, non-code prose lines
+    const lines = [];
+    let scanInCode = false;
+    for (let i = 0; i < rawLines.length; i++) {
+        const cur = rawLines[i];
+        if (cur.trim().startsWith('```')) {
+            scanInCode = !scanInCode;
+            lines.push(cur);
+            continue;
+        }
+        if (scanInCode || looksLikeTableRow(cur) || isTableSeparatorLine(cur)) {
+            lines.push(cur);
+            continue;
+        }
+        const unfolded = cur
+            .replace(/([.!?:\w\)])\s+([*•\-]\s+)/, '$1\n\n$2')
+            .replace(/([.!?:\w\)])\s+([*•\-]\s+)/g, '$1\n$2')
+            .replace(/([.!?:\w\)])\s+(\d+\.\s+)/g, '$1\n$2');
+        unfolded.split('\n').forEach(sub => lines.push(sub));
+    }
+
     let html = '';
     let inUl = false;
     let inOl = false;
     let inP = false;
+    let inCode = false;
+    let codeLang = '';
+    let codeLines = [];
 
     const closeList = () => {
         if (inUl) { html += '</ul>'; inUl = false; }
@@ -346,39 +428,100 @@ function formatMarkdown(text) {
     const closeP = () => {
         if (inP) { html += '</p>'; inP = false; }
     };
-
-    const formatInline = (inlineStr) => {
-        return escapeHtml(inlineStr)
-            .replace(/`([^`]+)`/g, '<code>$1</code>')
-            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-            .replace(/__([^_]+)__/g, '<strong>$1</strong>')
-            .replace(/(^|[^*])\*([^*]+)\*([^*]|$)/g, '$1<em>$2</em>$3')
-            .replace(/(^|[^_])_([^_]+)_([^_]|$)/g, '$1<em>$2</em>$3');
+    const flushCode = () => {
+        if (inCode) {
+            const langAttr = codeLang ? ` class="language-${escapeHtml(codeLang)}"` : '';
+            html += `<pre><code${langAttr}>${escapeHtml(codeLines.join('\n'))}</code></pre>`;
+            inCode = false;
+            codeLang = '';
+            codeLines = [];
+        }
     };
 
     for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
+        const rawLine = lines[i];
+        const line = rawLine.trim();
+
+        // Fenced code blocks
+        if (line.startsWith('```')) {
+            if (!inCode) {
+                closeList();
+                closeP();
+                inCode = true;
+                codeLang = line.slice(3).trim();
+                codeLines = [];
+            } else {
+                flushCode();
+            }
+            continue;
+        }
+        if (inCode) {
+            codeLines.push(rawLine);
+            continue;
+        }
+
         if (!line) {
             closeList();
             closeP();
             continue;
         }
 
+        // GFM Table: header line followed by separator line
+        if (i + 1 < lines.length && looksLikeTableRow(line) && isTableSeparatorLine(lines[i + 1])) {
+            closeList();
+            closeP();
+            const headers = parseTableCells(line);
+            const aligns = parseTableAlignments(lines[i + 1]);
+            html += '<div class="chat-table-wrapper"><table class="chat-md-table"><thead><tr>';
+            headers.forEach((h, idx) => {
+                const align = aligns[idx] || 'left';
+                html += `<th style="text-align:${align}">${formatInlineMarkdown(h)}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            i += 2;
+            while (i < lines.length) {
+                const rowTrim = lines[i].trim();
+                if (!rowTrim || !looksLikeTableRow(rowTrim) || isTableSeparatorLine(rowTrim)) {
+                    i--;
+                    break;
+                }
+                const cells = parseTableCells(rowTrim);
+                html += '<tr>';
+                for (let c = 0; c < headers.length; c++) {
+                    const align = aligns[c] || 'left';
+                    html += `<td style="text-align:${align}">${formatInlineMarkdown(cells[c] || '')}</td>`;
+                }
+                html += '</tr>';
+                i++;
+            }
+            html += '</tbody></table></div>';
+            continue;
+        }
+
         // Headers
-        if (line.startsWith('### ')) {
+        const hMatch = line.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
             closeList();
             closeP();
-            html += `<h4>${formatInline(line.substring(4))}</h4>`;
+            const level = Math.min(hMatch[1].length + 1, 5);
+            html += `<h${level}>${formatInlineMarkdown(hMatch[2])}</h${level}>`;
             continue;
-        } else if (line.startsWith('## ')) {
+        }
+
+        // Horizontal rule
+        if (/^([-*_])\1{2,}$/.test(line)) {
             closeList();
             closeP();
-            html += `<h3>${formatInline(line.substring(3))}</h3>`;
+            html += '<hr>';
             continue;
-        } else if (line.startsWith('# ')) {
+        }
+
+        // Blockquote
+        if (line.startsWith('> ')) {
             closeList();
             closeP();
-            html += `<h2>${formatInline(line.substring(2))}</h2>`;
+            html += `<blockquote>${formatInlineMarkdown(line.substring(2))}</blockquote>`;
             continue;
         }
 
@@ -388,7 +531,7 @@ function formatMarkdown(text) {
             closeP();
             if (inOl) { html += '</ol>'; inOl = false; }
             if (!inUl) { html += '<ul>'; inUl = true; }
-            html += `<li>${formatInline(ulMatch[2])}</li>`;
+            html += `<li>${formatInlineMarkdown(ulMatch[2])}</li>`;
             continue;
         }
 
@@ -398,25 +541,27 @@ function formatMarkdown(text) {
             closeP();
             if (inUl) { html += '</ul>'; inUl = false; }
             if (!inOl) { html += '<ol>'; inOl = true; }
-            html += `<li>${formatInline(olMatch[2])}</li>`;
+            html += `<li>${formatInlineMarkdown(olMatch[2])}</li>`;
             continue;
         }
 
         // Normal paragraph text
         closeList();
         if (!inP) {
-            html += `<p>${formatInline(line)}`;
+            html += `<p>${formatInlineMarkdown(line)}`;
             inP = true;
         } else {
-            html += `<br>${formatInline(line)}`;
+            html += `<br>${formatInlineMarkdown(line)}`;
         }
     }
 
+    flushCode();
     closeList();
     closeP();
-    return html;
+    return sanitizeRenderedHtml(html);
 }
 
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 // ── AI Chat Modal Logic ──────────────────────────────────────────
 if (askAiBtn) {
     askAiBtn.addEventListener('click', () => {
@@ -468,4 +613,9 @@ if (chatForm) {
         }
         chatBody.scrollTop = chatBody.scrollHeight;
     });
+}
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { formatMarkdown, sanitizeRenderedHtml };
 }

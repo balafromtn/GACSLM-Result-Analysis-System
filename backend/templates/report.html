@@ -3,550 +3,1006 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Semester Result Analysis - {{ degree_branch }}</title>
+<title>Faculty Academic Intelligence Report — {{ degree_branch }}</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
 <style>
+:root {
+    --navy: #0f172a;
+    --navy-soft: #1e293b;
+    --cobalt: #1d4ed8;
+    --cobalt-light: #eff6ff;
+    --gold: #f59e0b;
+    --gold-soft: #fef3c7;
+    --emerald: #059669;
+    --emerald-soft: #d1fae5;
+    --crimson: #dc2626;
+    --crimson-soft: #fee2e2;
+    --amber: #d97706;
+    --amber-soft: #ffedd5;
+    --slate: #475569;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --bg: #f8fafc;
+    --card: #ffffff;
+}
 * { margin: 0; padding: 0; box-sizing: border-box; }
-
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh;
-    padding: 20px;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    line-height: 1.5;
+    padding: 18px;
 }
-
-.container {
+.report-shell {
     max-width: 1400px;
-    width: 100%;
     margin: 0 auto;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 20px;
-    padding: 30px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
-
-.header {
-    text-align: center;
-    margin-bottom: 40px;
-    padding: 20px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    border-radius: 15px;
-    color: white;
+.report-hero {
+    background: linear-gradient(135deg, #0a0e17 0%, #1e3a8a 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 26px 28px;
+    border-bottom: 4px solid #ffb606;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
 }
-
-.header h1 {
-    font-size: 2.5em;
+.hero-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0a0e17;
+    background: #ffb606;
+    padding: 3px 10px;
+    border-radius: 999px;
     margin-bottom: 10px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
 }
+.report-hero h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+.report-hero .subtitle { color: #cbd5e1; font-size: 0.96rem; margin-top: 4px; }
+.hero-meta { text-align: right; font-size: 0.84rem; color: #cbd5e1; }
+.hero-meta strong { color: #ffb606; }
 
-.header p { font-size: 1.2em; opacity: 0.9; }
-.header .meta-row { font-size: 0.95em; opacity: 0.85; margin-top: 8px; }
+.section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    position: sticky;
+    top: 8px;
+    z-index: 50;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+.section-nav a {
+    text-decoration: none;
+    color: var(--navy-soft);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    transition: all 0.15s ease;
+}
+.section-nav a:hover { background: var(--cobalt); color: #ffffff; }
 
-.stats-grid {
+.report-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #f1f5f9;
+}
+.section-head h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--navy);
+}
+.sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #ffb606;
+    font-size: 0.82rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.section-caption { font-size: 0.82rem; color: var(--muted); }
+
+.kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+.kpi-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--cobalt);
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+.kpi-card.gold { border-top-color: var(--gold); }
+.kpi-card.green { border-top-color: var(--emerald); }
+.kpi-card.red { border-top-color: var(--crimson); }
+.kpi-card.amber { border-top-color: var(--amber); }
+.kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+.kpi-val { font-size: 1.65rem; font-weight: 800; color: var(--navy); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.kpi-sub { font-size: 0.76rem; color: var(--slate); }
+
+.charts-2col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
-    margin-bottom: 40px;
+    margin-bottom: 20px;
 }
-
-.stat-card {
-    background: linear-gradient(135deg, #ff6b6b, #ff8e53);
-    color: white;
-    padding: 25px;
-    border-radius: 15px;
-    text-align: center;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    transform: translateY(0);
-    transition: transform 0.3s ease;
+@media (max-width: 860px) { .charts-2col { grid-template-columns: 1fr; } }
+.chart-box {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
 }
-.stat-card:hover { transform: translateY(-5px); }
-.stat-card h3 { font-size: 2.2em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); }
-.stat-card p { font-size: 1.05em; opacity: 0.9; }
-
-.stat-card.blue { background: linear-gradient(135deg, #4facfe, #00f2fe); }
-.stat-card.green { background: linear-gradient(135deg, #43e97b, #38f9d7); }
-.stat-card.gold { background: linear-gradient(135deg, #f6d365, #fda085); }
-.stat-card.red { background: linear-gradient(135deg, #eb3349, #f45c43); }
-
-.charts-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 30px;
-    margin-bottom: 40px;
-}
-@media (max-width: 768px) { .charts-grid { grid-template-columns: 1fr; } }
-
-.chart-container {
-    background: white;
-    padding: 25px;
-    border-radius: 15px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-}
-.chart-container h3 { text-align: center; margin-bottom: 20px; color: #333; font-size: 1.3em; }
-.chart-container .note { text-align: center; font-size: 0.82em; color: #888; margin-top: 12px; }
-
-.section-title {
-    margin: 0 0 20px;
-    color: white;
-    font-size: 1.6em;
-    text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
-}
-
-.table-container {
-    background: white;
-    border-radius: 15px;
-    overflow: hidden;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    margin-bottom: 40px;
-}
-
-.table-header {
-    background: linear-gradient(135deg, #4facfe, #00f2fe);
-    color: white;
-    padding: 20px;
-    text-align: center;
-}
-.table-header h3 { font-size: 1.5em; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3); }
+.chart-box h3 { font-size: 0.94rem; font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+.chart-canvas-wrap { position: relative; height: 260px; width: 100%; }
+.chart-note { font-size: 0.76rem; color: var(--muted); margin-top: 8px; }
 
 .table-controls {
-    display: flex; gap: 12px; padding: 16px 20px; flex-wrap: wrap; align-items: center;
-    background: #f8f9fa; border-bottom: 1px solid #ddd;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+    align-items: center;
 }
-.table-controls input[type=text] {
-    flex: 1; min-width: 180px; padding: 10px 14px; border: 1px solid #ddd; border-radius: 20px;
-    font-family: inherit; font-size: 0.9em;
+.table-controls input, .table-controls select {
+    padding: 8px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    background: #ffffff;
+    color: var(--navy);
 }
-.table-controls select { padding: 10px 14px; border: 1px solid #ddd; border-radius: 20px; font-family: inherit; font-size: 0.9em; }
+.table-controls input { flex: 1; min-width: 210px; }
 
-.table-scroll { overflow-x: auto; max-height: 560px; overflow-y: auto; }
-
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; white-space: nowrap; }
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    max-height: 480px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
 th {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: white; font-weight: 600; position: sticky; top: 0; cursor: pointer;
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    position: sticky;
+    top: 0;
+    z-index: 2;
 }
-tr:nth-child(even) { background-color: #f8f9fa; }
-tr:hover { background-color: #e3f2fd; transition: background-color 0.3s ease; }
+th.sortable { cursor: pointer; }
+th.sortable:hover { background: #1e3a8a; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:nth-child(even) { background: #f8fafc; }
+tbody tr:hover { background: #eff6ff; }
 
-td.num { text-align: right; font-variant-numeric: tabular-nums; }
-tr.tier-top td:first-child { border-left: 4px solid #fda085; }
-tr.tier-attention td:first-child { border-left: 4px solid #eb3349; }
+.pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+.pill.pass { background: var(--emerald-soft); color: #065f46; }
+.pill.fail { background: var(--crimson-soft); color: #991b1b; }
+.pill.absent { background: var(--amber-soft); color: #9a3412; }
+.pill.na { background: #f1f5f9; color: #64748b; }
+.pill.high { background: var(--crimson-soft); color: #991b1b; }
+.pill.medium { background: var(--gold-soft); color: #92400e; }
+.pill.info { background: var(--cobalt-light); color: #1e40af; }
 
-.badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.78em; font-weight: 600; }
-.badge.absent { background: #fde2e2; color: #e74c3c; }
-.badge.na { background: #eee; color: #999; }
+.bar-track {
+    display: inline-block;
+    width: 70px;
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+.bar-fill { height: 100%; border-radius: 999px; }
 
-.legend-row {
-    display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.85em; color: #555;
-    padding: 14px 20px 0;
+.split-2col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
 }
-.legend-row span { display: inline-flex; align-items: center; gap: 6px; }
-.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+@media (max-width: 860px) { .split-2col { grid-template-columns: 1fr; } }
 
-.insights {
-    background: linear-gradient(135deg, #a8edea, #fed6e3);
-    padding: 30px;
-    border-radius: 15px;
-    margin-bottom: 40px;
+.sub-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
 }
-.insights h3 { color: #333; margin-bottom: 20px; font-size: 1.5em; }
-.insights ul { list-style-type: none; padding: 0; }
-.insights li {
-    padding: 10px 0; padding-left: 30px; position: relative; color: #444; font-size: 1.05em;
+.sub-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; color: var(--navy); }
+.disclosure-banner {
+    background: #fefce8;
+    border: 1px solid #fde047;
+    border-left: 4px solid #eab308;
+    color: #713f12;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    margin-top: 12px;
 }
-.insights li:before {
-    content: "▶"; position: absolute; left: 0; color: #667eea; font-weight: bold;
-}
-
-.raw-container {
-    background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-bottom: 20px; overflow: hidden;
-}
-.raw-container summary {
-    background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 18px 20px;
-    cursor: pointer; font-size: 1.15em; font-weight: 600; list-style: none;
-}
-.raw-container summary::-webkit-details-marker { display: none; }
-.raw-container .raw-inner { padding: 20px; }
-
-.footer-note {
-    text-align: center; color: rgba(255,255,255,0.85); font-size: 0.85em; padding: 10px 20px 0;
+.empty-state {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
 }
 
-@media (max-width: 768px) {
-    body { padding: 10px; }
-    .header h1 { font-size: 1.8em; }
-    .container { padding: 15px; border-radius: 12px; }
-    .stat-card h3 { font-size: 1.8em; }
-    .charts-grid { grid-template-columns: 1fr; }
+.insights-3col {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+@media (max-width: 980px) { .insights-3col { grid-template-columns: 1fr; } }
+.insight-col {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+}
+.insight-col h3 { font-size: 0.96rem; font-weight: 800; margin-bottom: 12px; color: var(--navy); }
+.insight-item {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+.insight-item:last-child { margin-bottom: 0; }
+.insight-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.insight-top strong { font-size: 0.85rem; color: var(--navy); }
+.insight-item p { font-size: 0.81rem; color: var(--slate); }
+
+@media print {
+    body { background: #ffffff; padding: 0; }
+    .section-nav, .table-controls { display: none !important; }
+    .report-section { break-inside: avoid; box-shadow: none; }
+    .table-scroll { max-height: none; overflow: visible; }
+}
+@media (max-width: 640px) {
+    body { padding: 8px; }
+    .report-hero { padding: 18px; }
+    .report-section { padding: 16px; }
 }
 </style>
 </head>
 <body>
-<div class="container">
+<div class="report-shell">
+    <header class="report-hero">
+        <div>
+            <span class="hero-tag">Faculty Academic Intelligence Report</span>
+            <h1>{{ degree_branch }}</h1>
+            <p class="subtitle">Examination Session: <strong>{{ exam_month_year }}</strong> &middot; Current Semester: <strong>{{ current_semester }}</strong></p>
+        </div>
+        <div class="hero-meta">
+            <div>Generated: <strong id="gen-date"></strong></div>
+            <div>Verified Deterministic Analytics</div>
+        </div>
+    </header>
 
-    <div class="header">
-        <h1>📊 Semester Result Analysis</h1>
-        <p>{{ degree_branch }} — {{ exam_month_year }}</p>
-        <p class="meta-row">Report generated: <span id="gen-date"></span></p>
-    </div>
+    <nav class="section-nav" aria-label="Report sections">
+        <a href="#sec-01">01. Academic Overview</a>
+        <a href="#sec-02">02. Subject Performance</a>
+        <a href="#sec-03">03. Student Performance</a>
+        <a href="#sec-04">04. Requiring Attention</a>
+        <a href="#sec-05">05. Arrear Analysis</a>
+        <a href="#sec-06">06. Demographic Analysis</a>
+        <a href="#sec-07">07. Faculty Insights</a>
+    </nav>
 
-    <div class="stats-grid">
-        <div class="stat-card gold">
-            <h3 id="stat-topper-total">–</h3>
-            <p>Highest total (Current Sem) — <span id="stat-topper-name"></span></p>
+    <!-- 01. Academic Overview -->
+    <section class="report-section" id="sec-01">
+        <div class="section-head">
+            <h2><span class="sec-num">01</span> Academic Overview</h2>
+            <span class="section-caption" id="overview-denom-note"></span>
         </div>
-        <div class="stat-card blue">
-            <h3 id="stat-avg-all">–</h3>
-            <p>Class average total</p>
-        </div>
-        <div class="stat-card green">
-            <h3 id="stat-avg-nonzero">–</h3>
-            <p>Average excluding fully absent</p>
-        </div>
-        <div class="stat-card">
-            <h3 id="stat-core-count">–</h3>
-            <p>Subjects in this exam</p>
-        </div>
-        <div class="stat-card blue">
-            <h3 id="stat-arrear-count">–</h3>
-            <p>Students with arrear/backlog papers</p>
-        </div>
-        <div class="stat-card red">
-            <h3 id="stat-fully-absent">–</h3>
-            <p>Fully absent this semester</p>
-        </div>
-    </div>
-
-    <h2 class="section-title">📈 Performance Visualizations</h2>
-    <div class="charts-grid">
-        <div class="chart-container">
-            <h3>📚 Average Marks by Subject</h3>
-            <canvas id="chartSubjectAvg"></canvas>
-            <p class="note">Averaged across students who attempted each subject in this exam.</p>
-        </div>
-        <div class="chart-container">
-            <h3>🎯 Distribution of Total Marks (Current Sem)</h3>
-            <canvas id="chartDistribution"></canvas>
-            <p class="note">Bucketed in ranges of 100.</p>
-        </div>
-    </div>
-    <div class="charts-grid">
-        <div class="chart-container">
-            <h3>🧾 Attendance Status — Current Semester</h3>
-            <div style="max-height: 280px; display: flex; justify-content: center; position: relative;">
-                <canvas id="chartAttendance"></canvas>
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="charts-2col">
+            <div class="chart-box">
+                <h3>Class Outcome Breakdown</h3>
+                <div class="chart-canvas-wrap"><canvas id="chartOutcomes"></canvas></div>
+                <p class="chart-note">Mutually exclusive student classification across the enrolled cohort.</p>
             </div>
-            <p class="note">"Partial" means absent for one or more papers but present for others.</p>
+            <div class="chart-box">
+                <h3>Performance Bands (Core Semester)</h3>
+                <div class="chart-canvas-wrap"><canvas id="chartBands"></canvas></div>
+                <p class="chart-note">Distribution of appeared students by distinction, class divisions, and fail/arrear status.</p>
+            </div>
         </div>
-        <div class="chart-container">
-            <h3>🔁 Arrear / Backlog Paper Attempts</h3>
-            <canvas id="chartArrears"></canvas>
-            <p class="note">Number of students who attempted each non-core (backlog) paper.</p>
-        </div>
-    </div>
+    </section>
 
-    <div class="table-container">
-        <div class="table-header">
-            <h3>📋 Student Results — Current Semester</h3>
+    <!-- 02. Subject-wise Performance -->
+    <section class="report-section" id="sec-02">
+        <div class="section-head">
+            <h2><span class="sec-num">02</span> Subject-wise Performance</h2>
+            <span class="section-caption">Pass count, fail count, absent count, pass % &amp; subject comparison</span>
         </div>
-        <div class="legend-row">
-            <span><span class="dot" style="background:#fda085"></span> Top third by total</span>
-            <span><span class="dot" style="background:#eb3349"></span> Needs attention</span>
-            <span><span class="badge absent">AA</span> Absent for that paper</span>
-            <span><span class="badge na">—</span> Not applicable / not opted</span>
+        <div class="charts-2col">
+            <div class="chart-box">
+                <h3>Pass Percentage &amp; Average Marks by Subject</h3>
+                <div class="chart-canvas-wrap"><canvas id="chartSubjCompare"></canvas></div>
+                <p class="chart-note">Core subjects ordered from lowest to highest pass rate.</p>
+            </div>
+            <div class="chart-box">
+                <h3>Student Outcomes per Subject (Pass / Fail / Absent)</h3>
+                <div class="chart-canvas-wrap"><canvas id="chartSubjStack"></canvas></div>
+                <p class="chart-note">Breakdown of attempted papers across core subjects.</p>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Course Title</th>
+                        <th class="num">Attempted</th>
+                        <th class="num">Passed</th>
+                        <th class="num">Failed</th>
+                        <th class="num">Absent</th>
+                        <th>Pass %</th>
+                        <th class="num">Avg Mark</th>
+                        <th class="num">Max / Min</th>
+                    </tr>
+                </thead>
+                <tbody id="subjectTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 03. Student Performance -->
+    <section class="report-section" id="sec-03">
+        <div class="section-head">
+            <h2><span class="sec-num">03</span> Student Performance</h2>
+            <span class="section-caption" id="student-status-summary"></span>
         </div>
         <div class="table-controls">
-            <input type="text" id="searchBox" placeholder="🔍 Search by name or register number…">
-            <select id="filterSelect">
-                <option value="all">All students</option>
-                <option value="top">Top third</option>
-                <option value="attention">Needs attention</option>
-                <option value="arrear">Has arrear papers</option>
+            <input type="text" id="studentSearch" placeholder="Search by name, register no, or community...">
+            <select id="studentFilter">
+                <option value="all">All Students</option>
+                <option value="passed">Passed All Papers</option>
+                <option value="failed">With 1+ Failures</option>
+                <option value="absent">With Absences</option>
             </select>
         </div>
         <div class="table-scroll">
-            <table id="resultsTable">
+            <table id="studentPerfTable">
                 <thead>
-                    <tr>
-                        <th data-key="rank">Rank</th>
+                    <tr id="studentTableHeadRow">
+                        <th class="sortable" data-sort="rank">Rank &#8597;</th>
                         <th>Name</th>
                         <th>Register No</th>
-                        <th id="core-headers"></th>
-                        <th class="num" data-key="total">Total</th>
+                        <th>Gender</th>
+                        <th>Community</th>
+                        <th>Status</th>
+                        <th class="num sortable" data-sort="total">Core Total &#8597;</th>
                     </tr>
                 </thead>
-                <tbody id="tableBody"></tbody>
+                <tbody id="studentTableBody"></tbody>
             </table>
         </div>
-    </div>
+    </section>
 
-    <div class="insights">
-        <h3>🔍 Key Insights & Analysis</h3>
-        <ul id="insightsList"></ul>
-    </div>
-
-    <h2 class="section-title">🚻 Performance by Gender</h2>
-    <div class="stats-grid">
-        <div class="stat-card blue">
-            <h3 id="stat-male-count">–</h3>
-            <p>Boys</p>
+    <!-- 04. Students Requiring Attention -->
+    <section class="report-section" id="sec-04">
+        <div class="section-head">
+            <h2><span class="sec-num">04</span> Students Requiring Attention</h2>
+            <span class="section-caption">Multiple failures, repeated backlogs, weak subjects &amp; absence patterns</span>
         </div>
-        <div class="stat-card">
-            <h3 id="stat-female-count">–</h3>
-            <p>Girls</p>
-        </div>
-        <div class="stat-card blue">
-            <h3 id="stat-male-avg">–</h3>
-            <p>Boys' average total</p>
-        </div>
-        <div class="stat-card">
-            <h3 id="stat-female-avg">–</h3>
-            <p>Girls' average total</p>
-        </div>
-    </div>
-    <div class="charts-grid">
-        <div class="chart-container">
-            <h3>📊 Core Subject Averages — Boys vs Girls</h3>
-            <canvas id="chartGenderSubjects"></canvas>
-            <p class="note">Average marks per core subject, split by gender.</p>
-        </div>
-        <div class="chart-container">
-            <h3>⚖️ Average Total Marks — Boys vs Girls</h3>
-            <canvas id="chartGenderTotal"></canvas>
-            <p class="note" id="gender-sample-note"></p>
-        </div>
-    </div>
-
-    <details class="raw-container">
-        <summary>📂 Detailed Data — Arrear/Backlog Paper Attempts per Student</summary>
-        <div class="raw-inner">
-            <div class="table-scroll" style="max-height:420px;">
-                <table id="arrearTable">
-                    <thead><tr><th>Name</th><th>Register No</th><th>Arrear papers attempted (Course Title : Marks)</th></tr></thead>
-                    <tbody id="arrearTableBody"></tbody>
-                </table>
+        <div class="kpi-grid" id="attention-kpis"></div>
+        <div class="split-2col">
+            <div class="sub-card">
+                <h3>Specific Weak Core Subjects</h3>
+                <div id="weak-subjects-box"></div>
+            </div>
+            <div class="sub-card">
+                <h3>Absence Patterns (Full vs Partial)</h3>
+                <div id="absence-patterns-box"></div>
             </div>
         </div>
-    </details>
+        <div id="attention-table-wrap"></div>
+    </section>
 
+    <!-- 05. Arrear Analysis -->
+    <section class="report-section" id="sec-05">
+        <div class="section-head">
+            <h2><span class="sec-num">05</span> Arrear Analysis</h2>
+            <span class="section-caption">Backlog distribution, pending papers, cleared vs uncleared &amp; historical progress</span>
+        </div>
+        <div class="kpi-grid" id="arrear-kpis"></div>
+        <div id="arrear-visuals-wrap"></div>
+        <div id="arrear-tables-wrap"></div>
+    </section>
+
+    <!-- 06. Demographic Analysis -->
+    <section class="report-section" id="sec-06">
+        <div class="section-head">
+            <h2><span class="sec-num">06</span> Demographic Analysis</h2>
+            <span class="section-caption">Boys vs Girls performance &amp; aggregate community comparisons</span>
+        </div>
+        <div class="kpi-grid" id="gender-kpis"></div>
+        <div class="charts-2col">
+            <div class="chart-box">
+                <h3>Boys vs Girls — Core Subject Averages</h3>
+                <div class="chart-canvas-wrap"><canvas id="chartGenderSubj"></canvas></div>
+                <p class="chart-note">Mean marks scored per core paper by gender.</p>
+            </div>
+            <div class="chart-box">
+                <h3>Community-wise Pass % &amp; Average Marks</h3>
+                <div class="chart-canvas-wrap"><canvas id="chartCommunity"></canvas></div>
+                <p class="chart-note">Aggregate comparison across reported student communities.</p>
+            </div>
+        </div>
+        <div class="split-2col">
+            <div class="sub-card">
+                <h3>Boys vs Girls Summary</h3>
+                <div class="table-scroll" style="max-height:none;">
+                    <table>
+                        <thead>
+                            <tr><th>Gender</th><th class="num">Enrolled</th><th class="num">Appeared</th><th class="num">Passed</th><th class="num">Pass %</th><th class="num">Avg Total</th><th>Topper</th></tr>
+                        </thead>
+                        <tbody id="genderTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="disclosure-banner" id="gender-disclosure"></div>
+            </div>
+            <div class="sub-card">
+                <h3>Community-wise Aggregate Summary</h3>
+                <div class="table-scroll" style="max-height:320px;">
+                    <table>
+                        <thead>
+                            <tr><th>Community</th><th class="num">Enrolled</th><th class="num">Appeared</th><th class="num">Passed</th><th class="num">Pass %</th><th class="num">Avg</th><th class="num">Min–Max</th><th class="num">Fails</th><th class="num">Avg Backlog</th></tr>
+                        </thead>
+                        <tbody id="communityTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="disclosure-banner" id="community-disclosure"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 07. Faculty Insights & Recommendations -->
+    <section class="report-section" id="sec-07">
+        <div class="section-head">
+            <h2><span class="sec-num">07</span> Faculty Insights &amp; Recommendations</h2>
+            <span class="section-caption">Evidence-backed observations, intervention priorities &amp; academic actions</span>
+        </div>
+        <div class="insights-3col">
+            <div class="insight-col">
+                <h3>Evidence-Backed Observations</h3>
+                <div id="obs-list"></div>
+            </div>
+            <div class="insight-col">
+                <h3>Subjects Requiring Intervention</h3>
+                <div id="intervention-list"></div>
+            </div>
+            <div class="insight-col">
+                <h3>Suggested Academic Actions</h3>
+                <div id="action-list"></div>
+            </div>
+        </div>
+    </section>
 </div>
 
 <script>
-const DATA = {{ data_json | safe }};
-const GENDER_DATA = {{ gender_json | safe }};
+const REPORT = {{ report_json | safe }};
 
-document.getElementById('gen-date').textContent = new Date().toLocaleDateString('en-IN', {year:'numeric', month:'long', day:'numeric'});
-
-const students = DATA.students; // already sorted by rank
-const coreCodes = DATA.core_codes;
-const arrearCodes = DATA.arrear_codes;
-const subjectStats = DATA.subject_stats;
-const n = students.length;
-const topThirdCount = Math.ceil(n/3);
-
-if (students.length > 0) {
-    document.getElementById('stat-topper-total').textContent = students[0].total;
-    document.getElementById('stat-topper-name').textContent = students[0].name;
+function esc(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
-document.getElementById('stat-avg-all').textContent = DATA.avg_all;
-document.getElementById('stat-avg-nonzero').textContent = DATA.avg_nonzero;
-document.getElementById('stat-core-count').textContent = coreCodes.length;
-document.getElementById('stat-arrear-count').textContent = DATA.n_with_arrear;
-document.getElementById('stat-fully-absent').textContent = DATA.fully_absent.length;
 
-students.forEach((s,i)=>{
-  s.tier = 'mid';
-  if(i < topThirdCount) s.tier = 'top';
-  if(s.total===0 || s.core_absent>0) s.tier = 'attention';
+document.getElementById('gen-date').textContent = new Date().toLocaleDateString('en-IN', {
+    year: 'numeric', month: 'long', day: 'numeric'
 });
 
-const subjAvgSorted = DATA.core_avg_sorted;
-if (subjAvgSorted.length > 0) {
-    new Chart(document.getElementById('chartSubjectAvg').getContext('2d'), {
-    type:'bar',
-    data:{
-        labels: subjAvgSorted.map(x => DATA.code_to_title[x[0]] || x[0]),
-        datasets:[{ label:'Average marks', data: subjAvgSorted.map(x=>x[1]),
-        backgroundColor:'rgba(102, 126, 234, 0.8)', borderColor:'rgba(102, 126, 234, 1)', borderWidth:2, borderRadius:5 }]
-    },
-    options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, max:100 } } }
+const hasCharts = typeof Chart !== 'undefined';
+
+// ── 01. Academic Overview ───────────────────────────────────────────
+const ov = REPORT.overview;
+document.getElementById('overview-denom-note').textContent =
+    `Pass % Denominator: ${ov.appeared} appeared student(s) (Enrolled pass rate: ${ov.enrolled_pass_percentage}%)`;
+
+const ovKpis = [
+    { label: 'Total Enrolled', val: ov.total_enrolled, sub: `Records: ${ov.records_available}`, cls: '' },
+    { label: 'Appeared', val: ov.appeared, sub: `Incomplete: ${ov.incomplete}`, cls: '' },
+    { label: 'Passed All', val: ov.passed_all, sub: `${ov.pass_percentage}% of appeared`, cls: 'green' },
+    { label: 'Failed (1+ Core)', val: ov.failed, sub: 'Requires reappearance', cls: 'red' },
+    { label: 'Absent (Any)', val: ov.absent_any, sub: `${ov.fully_absent} full / ${ov.partially_absent} partial`, cls: 'amber' },
+    { label: 'Pass Percentage', val: `${ov.pass_percentage}%`, sub: `Class Avg: ${ov.average_total}`, cls: 'gold' },
+    { label: 'Attention Needed', val: ov.attention_count, sub: `Topper: ${ov.topper_total} marks`, cls: 'red' },
+];
+document.getElementById('overview-kpis').innerHTML = ovKpis.map(k => `
+    <div class="kpi-card ${k.cls}">
+        <div class="kpi-label">${esc(k.label)}</div>
+        <div class="kpi-val">${esc(k.val)}</div>
+        <div class="kpi-sub">${esc(k.sub)}</div>
+    </div>
+`).join('');
+
+if (hasCharts) {
+    new Chart(document.getElementById('chartOutcomes').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Passed All', 'Failed (1+ Core)', 'Partial Absent', 'Fully Absent', 'Incomplete'],
+            datasets: [{
+                data: [ov.passed_all, ov.failed, ov.partially_absent, ov.fully_absent, ov.incomplete],
+                backgroundColor: ['#059669', '#dc2626', '#f59e0b', '#94a3b8', '#6366f1'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    const bandKeys = Object.keys(ov.distribution_bands || {});
+    const bandVals = bandKeys.map(k => ov.distribution_bands[k]);
+    new Chart(document.getElementById('chartBands').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: bandKeys,
+            datasets: [{
+                label: 'Students',
+                data: bandVals,
+                backgroundColor: ['#059669', '#1d4ed8', '#3b82f6', '#f59e0b', '#dc2626'],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
     });
 }
 
-const maxPossibleMarks = coreCodes.length * 100;
-let distLabels = [];
-let distCounts = [];
-let bins = [];
-for (let i = 0; i <= Math.ceil(maxPossibleMarks / 100) * 100; i += 100) {
-    bins.push(i);
-}
-for (let i = 0; i < bins.length - 1; i++) {
-    distLabels.push(`${bins[i]}-${bins[i+1]}`);
-    distCounts.push(0);
-}
-students.forEach(s => {
-    for (let i = 0; i < bins.length - 1; i++) {
-        if (s.total >= bins[i] && s.total < bins[i+1]) { distCounts[i]++; break; }
-        if (s.total === bins[bins.length-1] && i === bins.length-2) { distCounts[i]++; }
-    }
-});
-
-new Chart(document.getElementById('chartDistribution').getContext('2d'), {
-  type:'bar',
-  data:{ labels: distLabels, datasets:[{ label:'Students', data: distCounts,
-    backgroundColor:'rgba(253, 160, 133, 0.85)', borderColor:'rgba(246, 211, 101, 1)', borderWidth:2, borderRadius:5 }] },
-  options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, ticks:{stepSize:2} } } }
-});
-
-const fullPresent = students.filter(s=>s.core_absent===0 && s.core_not_opted===0 && s.total>0).length;
-const partialAbsent = DATA.partial_absent.length;
-const fullyAbsent = DATA.fully_absent.length;
-new Chart(document.getElementById('chartAttendance').getContext('2d'), {
-  type:'pie',
-  data:{
-    labels:['Present — all papers','Partial absence','Fully absent'],
-    datasets:[{ data:[fullPresent, partialAbsent, fullyAbsent],
-      backgroundColor:['#43e97b','#fda085','#eb3349'], borderWidth:3, borderColor:'#fff' }]
-  },
-  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}} }
-});
-
-const arrearCounts = arrearCodes.map(c=>subjectStats[c] ? subjectStats[c].attempted : 0);
-if (arrearCodes.length > 0) {
-    new Chart(document.getElementById('chartArrears').getContext('2d'), {
-    type:'bar',
-    data:{ labels: arrearCodes.map(c => DATA.code_to_title[c] || c), datasets:[{ label:'Students attempted', data: arrearCounts,
-        backgroundColor:'rgba(235, 51, 73, 0.8)', borderColor:'rgba(235, 51, 73, 1)', borderWidth:2, borderRadius:5 }] },
-    options:{ indexAxis:'y', responsive:true, plugins:{legend:{display:false}}, scales:{ x:{ beginAtZero:true, ticks:{stepSize:2} } } }
-    });
-}
-
-const insights = [];
-if (subjAvgSorted.length > 0) {
-    const bestSubj = subjAvgSorted[0];
-    const weakSubj = subjAvgSorted[subjAvgSorted.length-1];
-    insights.push(`Strongest subject: ${DATA.code_to_title[bestSubj[0]] || bestSubj[0]}, class average ${bestSubj[1]}/100`);
-    insights.push(`Weakest subject: ${DATA.code_to_title[weakSubj[0]] || weakSubj[0]}, class average ${weakSubj[1]}/100 — may need reinforcement`);
-    const gapTop = (subjAvgSorted[0][1]-subjAvgSorted[subjAvgSorted.length-1][1]).toFixed(1);
-    insights.push(`Spread between the strongest and weakest subject averages is ${gapTop} marks, indicating uneven preparation across papers`);
-}
-
-if (students.length > 0) {
-    insights.push(`Topper of the batch: ${students[0].name} (${students[0].reg}) with a total of ${students[0].total}`);
-}
-
-if(DATA.fully_absent.length){
-  insights.push(`${DATA.fully_absent.length} student(s) — ${DATA.fully_absent.join(', ')} — have no marks recorded for any core paper and will need to reappear`);
-}
-if(DATA.partial_absent.length){
-  insights.push(`${DATA.partial_absent.length} student(s) — ${DATA.partial_absent.join(', ')} — were absent for one or more core papers while attempting the rest`);
-}
-if (n > 0) {
-    insights.push(`${DATA.n_with_arrear} of ${n} students (${Math.round(DATA.n_with_arrear/n*100)}%) attempted at least one arrear/backlog paper alongside the current semester's exams`);
-}
-
-const insightsList = document.getElementById('insightsList');
-insights.forEach(text=>{
-  const li = document.createElement('li');
-  li.textContent = text;
-  insightsList.appendChild(li);
-});
-
-const coreHeaderCell = document.getElementById('core-headers');
-coreHeaderCell.outerHTML = coreCodes.map(c=>`<th class="num">${c}</th>`).join('');
-
-function fmtMark(v){
-  if(v==='AA' || v==='ABSENT' || v==='AB') return '<span class="badge absent">AA</span>';
-  if(v==='-' || !v) return '<span class="badge na">—</span>';
-  return v;
-}
-
-function renderTable(list){
-  const tbody = document.getElementById('tableBody');
-  tbody.innerHTML = list.map(s=>{
-    const tierClass = s.tier==='top' ? 'tier-top' : (s.tier==='attention' ? 'tier-attention' : '');
-    const cells = coreCodes.map(c=>`<td class="num">${fmtMark(s.marks[c])}</td>`).join('');
-    return `<tr class="${tierClass}"><td>${s.rank}</td><td>${s.name}</td><td>${s.reg}</td>${cells}<td class="num">${s.total}</td></tr>`;
-  }).join('');
-}
-renderTable(students);
-
-function applyFilters(){
-  const q = document.getElementById('searchBox').value.trim().toLowerCase();
-  const f = document.getElementById('filterSelect').value;
-  let list = students.filter(s => s.name.toLowerCase().includes(q) || s.reg.toLowerCase().includes(q));
-  if(f==='top') list = list.filter(s=>s.tier==='top');
-  if(f==='attention') list = list.filter(s=>s.tier==='attention');
-  if(f==='arrear') list = list.filter(s=>s.arrear_attempts.length>0);
-  renderTable(list);
-}
-document.getElementById('searchBox').addEventListener('input', applyFilters);
-document.getElementById('filterSelect').addEventListener('change', applyFilters);
-
-let sortDir = {};
-document.querySelectorAll('th[data-key]').forEach(th=>{
-  th.addEventListener('click', ()=>{
-    const key = th.dataset.key;
-    sortDir[key] = !sortDir[key];
-    const sorted = [...students].sort((a,b)=> sortDir[key] ? a[key]-b[key] : b[key]-a[key]);
-    renderTable(sorted);
-  });
-});
-
-document.getElementById('stat-male-count').textContent = GENDER_DATA.male_stats.count;
-document.getElementById('stat-female-count').textContent = GENDER_DATA.female_stats.count;
-document.getElementById('stat-male-avg').textContent = GENDER_DATA.male_stats.avg_all;
-document.getElementById('stat-female-avg').textContent = GENDER_DATA.female_stats.avg_all;
-document.getElementById('gender-sample-note').textContent =
-  `Sample sizes are uneven (${GENDER_DATA.male_stats.count} boys vs ${GENDER_DATA.female_stats.count} girls), so treat the average as indicative, not statistically robust.`;
-
-if (coreCodes.length > 0) {
-    new Chart(document.getElementById('chartGenderSubjects').getContext('2d'), {
-    type: 'bar',
-    data: {
-        labels: coreCodes,
-        datasets: [
-        { label: 'Boys avg', data: coreCodes.map(c=>GENDER_DATA.male_core_avg[c] || 0),
-            backgroundColor: 'rgba(79, 172, 254, 0.8)', borderColor: 'rgba(79, 172, 254, 1)', borderWidth: 2, borderRadius: 5 },
-        { label: 'Girls avg', data: coreCodes.map(c=>GENDER_DATA.female_core_avg[c] || 0),
-            backgroundColor: 'rgba(253, 160, 133, 0.85)', borderColor: 'rgba(246, 211, 101, 1)', borderWidth: 2, borderRadius: 5 }
-        ]
-    },
-    options: { responsive:true, scales: { y: { beginAtZero:true, max:100 } },
-        plugins: { legend: { position:'bottom' } } }
-    });
-}
-
-new Chart(document.getElementById('chartGenderTotal').getContext('2d'), {
-  type: 'bar',
-  data: {
-    labels: ['Boys', 'Girls'],
-    datasets: [{ label: 'Average total marks', data: [GENDER_DATA.male_stats.avg_all, GENDER_DATA.female_stats.avg_all],
-      backgroundColor: ['rgba(102, 126, 234, 0.85)', 'rgba(235, 51, 73, 0.8)'], borderRadius: 8 }]
-  },
-  options: { responsive:true, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, max:maxPossibleMarks } } }
-});
-
-const arrearBody = document.getElementById('arrearTableBody');
-arrearBody.innerHTML = students.filter(s=>s.arrear_attempts.length>0).map(s=>{
-  const list = s.arrear_attempts.map(a=>`${DATA.code_to_title[a[0]] || a[0]}: ${a[1]}`).join('<br>');
-  return `<tr><td>${s.name}</td><td>${s.reg}</td><td>${list}</td></tr>`;
+// ── 02. Subject-wise Performance ────────────────────────────────────
+const subjs = REPORT.subjects;
+document.getElementById('subjectTableBody').innerHTML = subjs.map(s => {
+    const color = s.pass_percentage >= 80 ? '#059669' : (s.pass_percentage >= 60 ? '#f59e0b' : '#dc2626');
+    return `
+    <tr>
+        <td><strong>${esc(s.code)}</strong></td>
+        <td>${esc(s.title)}</td>
+        <td class="num">${s.attempted}</td>
+        <td class="num"><span class="pill pass">${s.passed}</span></td>
+        <td class="num"><span class="pill ${s.failed > 0 ? 'fail' : 'na'}">${s.failed}</span></td>
+        <td class="num"><span class="pill ${s.absent > 0 ? 'absent' : 'na'}">${s.absent}</span></td>
+        <td>
+            <span class="bar-track"><span class="bar-fill" style="width:${s.pass_percentage}%;background:${color}"></span></span>
+            <strong>${s.pass_percentage}%</strong>
+        </td>
+        <td class="num">${s.avg_marks}</td>
+        <td class="num">${s.max_marks} / ${s.min_marks}</td>
+    </tr>`;
 }).join('');
+
+if (hasCharts && subjs.length > 0) {
+    new Chart(document.getElementById('chartSubjCompare').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: subjs.map(s => s.code),
+            datasets: [
+                { label: 'Pass %', data: subjs.map(s => s.pass_percentage), backgroundColor: '#1d4ed8', borderRadius: 5 },
+                { label: 'Avg Mark', data: subjs.map(s => s.avg_marks), backgroundColor: '#f59e0b', borderRadius: 5 }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('chartSubjStack').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: subjs.map(s => s.code),
+            datasets: [
+                { label: 'Passed', data: subjs.map(s => s.passed), backgroundColor: '#059669' },
+                { label: 'Failed', data: subjs.map(s => s.failed), backgroundColor: '#dc2626' },
+                { label: 'Absent', data: subjs.map(s => s.absent), backgroundColor: '#f59e0b' }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+}
+
+// ── 03. Student Performance ─────────────────────────────────────────
+const stuSection = REPORT.students;
+const coreCodes = REPORT.core_codes;
+document.getElementById('student-status-summary').textContent =
+    `Passed All: ${stuSection.passed_all_count} | With 1+ Failures: ${stuSection.with_failures_count} | With Absences: ${stuSection.with_absences_count}`;
+
+const headRow = document.getElementById('studentTableHeadRow');
+const totalTh = headRow.lastElementChild;
+coreCodes.forEach(c => {
+    const th = document.createElement('th');
+    th.className = 'num';
+    th.title = REPORT.code_to_title[c] || c;
+    th.textContent = c;
+    headRow.insertBefore(th, totalTh);
+});
+
+function formatMarkCell(stu, code) {
+    const raw = stu.marks[code];
+    if (raw === '-' || raw === '' || raw === undefined) return '<span class="pill na">&mdash;</span>';
+    if (String(raw).toUpperCase() === 'AA' || stu.absent_codes.includes(code)) return '<span class="pill absent">AA</span>';
+    if (stu.failed_codes.includes(code)) return `<span class="pill fail">${esc(raw)}</span>`;
+    return esc(raw);
+}
+
+function statusPill(stu) {
+    if (stu.status === 'PASSED') return '<span class="pill pass">PASSED</span>';
+    if (stu.status === 'FAILED') return `<span class="pill fail">FAIL (${stu.failed_core_count})</span>`;
+    if (stu.status === 'ABSENT') return '<span class="pill absent">ABSENT</span>';
+    if (stu.status === 'ABSENT_PARTIAL') return `<span class="pill absent">PARTIAL AA</span>`;
+    return `<span class="pill info">${esc(stu.status)}</span>`;
+}
+
+let currentStudents = [...stuSection.rows];
+function renderStudentRows(rows) {
+    document.getElementById('studentTableBody').innerHTML = rows.map(s => `
+        <tr>
+            <td><strong>#${s.rank}</strong></td>
+            <td>${esc(s.name)}</td>
+            <td><code>${esc(s.reg)}</code></td>
+            <td>${esc(s.gender)}</td>
+            <td>${esc(s.community)}</td>
+            <td>${statusPill(s)}</td>
+            ${coreCodes.map(c => `<td class="num">${formatMarkCell(s, c)}</td>`).join('')}
+            <td class="num"><strong>${s.total}</strong></td>
+        </tr>
+    `).join('');
+}
+
+function filterStudents() {
+    const q = document.getElementById('studentSearch').value.trim().toLowerCase();
+    const mode = document.getElementById('studentFilter').value;
+    let filtered = currentStudents.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.reg.toLowerCase().includes(q) ||
+        s.community.toLowerCase().includes(q)
+    );
+    if (mode === 'passed') filtered = filtered.filter(s => s.all_core_passed);
+    if (mode === 'failed') filtered = filtered.filter(s => s.failed_core_count > 0);
+    if (mode === 'absent') filtered = filtered.filter(s => s.absent_core_count > 0);
+    renderStudentRows(filtered);
+}
+document.getElementById('studentSearch').addEventListener('input', filterStudents);
+document.getElementById('studentFilter').addEventListener('change', filterStudents);
+
+const sortState = {};
+document.querySelectorAll('#studentPerfTable th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        sortState[key] = !sortState[key];
+        currentStudents.sort((a, b) => sortState[key] ? a[key] - b[key] : b[key] - a[key]);
+        filterStudents();
+    });
+});
+renderStudentRows(currentStudents);
+
+// ── 04. Students Requiring Attention ────────────────────────────────
+const att = REPORT.attention;
+document.getElementById('attention-kpis').innerHTML = [
+    { label: 'Total Requiring Attention', val: att.rows.length, sub: 'Failures, absences, or incomplete', cls: 'red' },
+    { label: 'Multiple Failures (2+)', val: att.multiple_failures_count, sub: 'High academic risk', cls: 'red' },
+    { label: 'Repeated Backlogs', val: att.repeated_backlogs_count, sub: 'Current fail + prior arrears', cls: 'amber' },
+    { label: 'Absence Cases', val: att.fully_absent.length + att.partially_absent.length, sub: `${att.fully_absent.length} full / ${att.partially_absent.length} partial`, cls: 'amber' },
+].map(k => `
+    <div class="kpi-card ${k.cls}">
+        <div class="kpi-label">${esc(k.label)}</div>
+        <div class="kpi-val">${esc(k.val)}</div>
+        <div class="kpi-sub">${esc(k.sub)}</div>
+    </div>
+`).join('');
+
+document.getElementById('weak-subjects-box').innerHTML = att.weak_subjects.length
+    ? att.weak_subjects.map(w => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:0.84rem;">
+            <span><strong>${esc(w.code)}</strong> &mdash; ${esc(w.title)}</span>
+            <span class="pill ${w.pass_percentage < 70 ? 'fail' : 'medium'}">${w.pass_percentage}% pass (${w.failed} fail)</span>
+        </div>`).join('')
+    : '<p class="kpi-sub">All core subjects achieved &ge;75% pass rate.</p>';
+
+const absLines = [];
+if (att.fully_absent.length) {
+    absLines.push(`<p style="font-size:0.84rem;margin-bottom:6px;"><span class="pill absent">Fully Absent (${att.fully_absent.length})</span> ${att.fully_absent.map(a => `${esc(a.name)} (<code>${esc(a.reg)}</code>)`).join(', ')}</p>`);
+}
+if (att.partially_absent.length) {
+    absLines.push(`<p style="font-size:0.84rem;"><span class="pill medium">Partial Absent (${att.partially_absent.length})</span> ${att.partially_absent.map(a => `${esc(a.name)} [${a.absent_codes.map(esc).join(', ')}]`).join('; ')}</p>`);
+}
+document.getElementById('absence-patterns-box').innerHTML = absLines.length ? absLines.join('') : '<p class="kpi-sub">No absent students recorded in core papers.</p>';
+
+document.getElementById('attention-table-wrap').innerHTML = att.rows.length
+    ? `<div class="table-scroll">
+        <table>
+            <thead><tr><th>Student</th><th>Register No</th><th>Gender / Community</th><th>Risk Categories</th><th>Failed Core Papers</th><th>Absent Papers</th><th class="num">Prior Arrears</th><th class="num">Total</th></tr></thead>
+            <tbody>
+                ${att.rows.map(r => `
+                    <tr>
+                        <td><strong>${esc(r.name)}</strong></td>
+                        <td><code>${esc(r.reg)}</code></td>
+                        <td>${esc(r.gender)} / ${esc(r.community)}</td>
+                        <td>${r.tags.map(t => `<span class="pill ${t.includes('Multiple') || t.includes('Repeated') ? 'fail' : 'absent'}">${esc(t)}</span>`).join(' ')}</td>
+                        <td>${r.failed_detail.length ? r.failed_detail.map(esc).join(', ') : '<span class="pill na">None</span>'}</td>
+                        <td>${r.absent_codes.length ? r.absent_codes.map(esc).join(', ') : '<span class="pill na">None</span>'}</td>
+                        <td class="num">${r.arrear_count}</td>
+                        <td class="num"><strong>${r.total}</strong></td>
+                    </tr>`).join('')}
+            </tbody>
+        </table>
+      </div>`
+    : '<div class="empty-state">No students currently flagged for academic attention.</div>';
+
+// ── 05. Arrear Analysis ─────────────────────────────────────────────
+const arr = REPORT.arrears;
+document.getElementById('arrear-kpis').innerHTML = [
+    { label: 'Students w/ Arrears', val: arr.students_with_arrears, sub: 'Prior-sem attempts', cls: '' },
+    { label: 'Total Attempts', val: arr.total_attempts, sub: `Core pass rate: ${arr.core_pass_rate}%`, cls: '' },
+    { label: 'Cleared', val: arr.cleared_count, sub: `Clear rate: ${arr.clear_rate}%`, cls: 'green' },
+    { label: 'Uncleared', val: arr.uncleared_count, sub: `Absent: ${arr.absent_count}`, cls: 'red' },
+    { label: 'Semesters Tracked', val: arr.semester_breakdown.length, sub: 'Historical + current', cls: 'gold' },
+].map(k => `
+    <div class="kpi-card ${k.cls}">
+        <div class="kpi-label">${esc(k.label)}</div>
+        <div class="kpi-val">${esc(k.val)}</div>
+        <div class="kpi-sub">${esc(k.sub)}</div>
+    </div>
+`).join('');
+
+if (arr.subject_distribution.length > 0 || arr.semester_breakdown.length > 0) {
+    document.getElementById('arrear-visuals-wrap').innerHTML = `
+        <div class="charts-2col">
+            <div class="chart-box">
+                <h3>Backlog Subject Outcomes (Cleared vs Uncleared vs Absent)</h3>
+                <div class="chart-canvas-wrap"><canvas id="chartArrearDist"></canvas></div>
+            </div>
+            <div class="chart-box">
+                <h3>Historical Progress — Pass Rate by Semester (%)</h3>
+                <div class="chart-canvas-wrap"><canvas id="chartSemProgress"></canvas></div>
+            </div>
+        </div>`;
+
+    if (hasCharts) {
+        if (arr.subject_distribution.length > 0) {
+            new Chart(document.getElementById('chartArrearDist').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: arr.subject_distribution.map(s => s.code),
+                    datasets: [
+                        { label: 'Cleared', data: arr.subject_distribution.map(s => s.passed), backgroundColor: '#059669' },
+                        { label: 'Uncleared', data: arr.subject_distribution.map(s => s.failed), backgroundColor: '#dc2626' },
+                        { label: 'Absent', data: arr.subject_distribution.map(s => s.absent), backgroundColor: '#f59e0b' }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+        if (arr.semester_breakdown.length > 0) {
+            new Chart(document.getElementById('chartSemProgress').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: arr.semester_breakdown.map(s => `Sem ${s.semester}`),
+                    datasets: [
+                        { label: 'Paper Pass %', data: arr.semester_breakdown.map(s => s.pass_percentage), backgroundColor: '#1d4ed8', borderRadius: 6 },
+                        { label: 'Avg Mark', data: arr.semester_breakdown.map(s => s.avg_marks), backgroundColor: '#f59e0b', borderRadius: 6 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+    }
+}
+
+document.getElementById('arrear-tables-wrap').innerHTML = arr.student_arrears.length
+    ? `<div class="split-2col">
+        <div class="sub-card">
+            <h3>Backlog Subject Distribution</h3>
+            <div class="table-scroll" style="max-height:320px;">
+                <table>
+                    <thead><tr><th>Code</th><th>Course Title</th><th class="num">Att</th><th class="num">Cleared</th><th class="num">Uncleared</th><th class="num">Clear %</th></tr></thead>
+                    <tbody>
+                        ${arr.subject_distribution.map(s => `
+                            <tr>
+                                <td><strong>${esc(s.code)}</strong></td>
+                                <td>${esc(s.title)}</td>
+                                <td class="num">${s.attempted}</td>
+                                <td class="num"><span class="pill pass">${s.passed}</span></td>
+                                <td class="num"><span class="pill ${s.failed > 0 ? 'fail' : 'na'}">${s.failed}</span></td>
+                                <td class="num"><strong>${s.pass_percentage}%</strong></td>
+                            </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="sub-card">
+            <h3>Student-wise Pending &amp; Attempted Arrears</h3>
+            <div class="table-scroll" style="max-height:320px;">
+                <table>
+                    <thead><tr><th>Student</th><th>Reg No</th><th>Attempts (Course: Marks / Result)</th><th class="num">Cleared</th><th class="num">Pending</th></tr></thead>
+                    <tbody>
+                        ${arr.student_arrears.map(s => `
+                            <tr>
+                                <td><strong>${esc(s.name)}</strong></td>
+                                <td><code>${esc(s.reg)}</code></td>
+                                <td style="white-space:normal;min-width:220px;">${s.attempts.map(a => `<span class="pill ${a.result === 'PASS' ? 'pass' : 'fail'}">${esc(a.code)}: ${esc(a.total)} (${esc(a.result)})</span>`).join(' ')}</td>
+                                <td class="num">${s.cleared}</td>
+                                <td class="num">${s.uncleared}</td>
+                            </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+      </div>`
+    : '<div class="empty-state">No prior-semester arrear / backlog attempts were recorded in this batch.</div>';
+
+// ── 06. Demographic Analysis ────────────────────────────────────────
+const dem = REPORT.demographics;
+const m = dem.male_stats;
+const f = dem.female_stats;
+document.getElementById('gender-kpis').innerHTML = [
+    { label: 'Boys Pass Rate', val: `${m.pass_percentage}%`, sub: `${m.passed_all}/${m.appeared} appeared (Avg: ${m.average_total})`, cls: '' },
+    { label: 'Girls Pass Rate', val: `${f.pass_percentage}%`, sub: `${f.passed_all}/${f.appeared} appeared (Avg: ${f.average_total})`, cls: 'gold' },
+    { label: 'Boys Topper', val: m.topper_total, sub: m.topper, cls: '' },
+    { label: 'Girls Topper', val: f.topper_total, sub: f.topper, cls: 'gold' },
+].map(k => `
+    <div class="kpi-card ${k.cls}">
+        <div class="kpi-label">${esc(k.label)}</div>
+        <div class="kpi-val">${esc(k.val)}</div>
+        <div class="kpi-sub">${esc(k.sub)}</div>
+    </div>
+`).join('');
+
+document.getElementById('genderTableBody').innerHTML = [
+    { label: 'Boys (Male)', s: m },
+    { label: 'Girls (Female)', s: f },
+].map(row => `
+    <tr>
+        <td><strong>${row.label}</strong></td>
+        <td class="num">${row.s.enrolled}</td>
+        <td class="num">${row.s.appeared}</td>
+        <td class="num">${row.s.passed_all}</td>
+        <td class="num"><strong>${row.s.pass_percentage}%</strong></td>
+        <td class="num">${row.s.average_total}</td>
+        <td>${esc(row.s.topper)} (${row.s.topper_total})</td>
+    </tr>
+`).join('');
+
+document.getElementById('communityTableBody').innerHTML = dem.communities.map(c => `
+    <tr>
+        <td><strong>${esc(c.community)}</strong></td>
+        <td class="num">${c.enrolled}</td>
+        <td class="num">${c.appeared}</td>
+        <td class="num">${c.passed_all}</td>
+        <td class="num"><strong>${c.pass_percentage}%</strong></td>
+        <td class="num">${c.average_marks}</td>
+        <td class="num">${c.min_marks}&ndash;${c.max_marks}</td>
+        <td class="num">${c.students_with_failures}</td>
+        <td class="num">${c.avg_backlog_count}</td>
+    </tr>
+`).join('');
+
+document.getElementById('gender-disclosure').textContent = dem.gender_disclosure;
+document.getElementById('community-disclosure').textContent = dem.community_disclosure;
+
+if (hasCharts) {
+    if (dem.gender_subject_comparison.length > 0) {
+        new Chart(document.getElementById('chartGenderSubj').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: dem.gender_subject_comparison.map(x => x.code),
+                datasets: [
+                    { label: 'Boys Avg', data: dem.gender_subject_comparison.map(x => x.male_avg), backgroundColor: '#1d4ed8', borderRadius: 5 },
+                    { label: 'Girls Avg', data: dem.gender_subject_comparison.map(x => x.female_avg), backgroundColor: '#f59e0b', borderRadius: 5 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+    if (dem.communities.length > 0) {
+        new Chart(document.getElementById('chartCommunity').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: dem.communities.map(c => `${c.community} (n=${c.appeared})`),
+                datasets: [
+                    { label: 'Pass %', data: dem.communities.map(c => c.pass_percentage), backgroundColor: '#059669', borderRadius: 5 },
+                    { label: 'Avg Marks', data: dem.communities.map(c => c.average_marks), backgroundColor: '#6366f1', borderRadius: 5 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } }, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+}
+
+// ── 07. Faculty Insights & Recommendations ──────────────────────────
+const ins = REPORT.insights;
+document.getElementById('obs-list').innerHTML = ins.observations.map(o => `
+    <div class="insight-item">
+        <div class="insight-top"><strong>${esc(o.title)}</strong><span class="pill info">${esc(o.metric)}</span></div>
+        <p>${esc(o.detail)}</p>
+    </div>
+`).join('');
+
+document.getElementById('intervention-list').innerHTML = ins.interventions.length
+    ? ins.interventions.map(i => `
+        <div class="insight-item">
+            <div class="insight-top"><strong>${esc(i.code)} &mdash; ${esc(i.title)}</strong><span class="pill ${i.priority === 'HIGH' ? 'high' : 'medium'}">${esc(i.priority)} (${i.pass_percentage}%)</span></div>
+            <p>${esc(i.rationale)}</p>
+        </div>`).join('')
+    : '<div class="empty-state">No core subjects currently meet intervention risk thresholds.</div>';
+
+document.getElementById('action-list').innerHTML = ins.actions.map(a => `
+    <div class="insight-item">
+        <div class="insight-top"><strong>${esc(a.category)}</strong><span class="pill info">${esc(a.target_group)}</span></div>
+        <p>${esc(a.action)}</p>
+    </div>
+`).join('');
 </script>
 
 <script>
-// Send mouse moves to parent for cursor tracking
 document.addEventListener('mousemove', (e) => {
-  if (window.parent && window.parent !== window) {
-    window.parent.postMessage({
-      type: 'iframe-mousemove',
-      clientX: e.clientX,
-      clientY: e.clientY
-    }, '*');
-  }
+    if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+            type: 'iframe-mousemove',
+            clientX: e.clientX,
+            clientY: e.clientY
+        }, '*');
+    }
 });
 </script>
 </body>

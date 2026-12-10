@@ -52,7 +52,11 @@ from analytics import (
     build_academic_context_and_intent,
     sanitize_llm_response,
 )
-from intelligence import HybridIntelligenceDispatcher, ConversationMemory
+from intelligence import (
+    HybridIntelligenceDispatcher,
+    ConversationMemory,
+    global_data_store_registry,
+)
 
 # Global active conversation memory
 conversation_memory = ConversationMemory()
@@ -158,13 +162,14 @@ def reset_state():
         log_buffer.clear()
 
     conversation_memory.clear()
+    global_data_store_registry.invalidate()
 
 
 # ── Endpoints ────────────────────────────────────────────────────────
 
 @app.post("/upload")
 async def upload_file(file: UploadFile = File(...)):
-    """Accept an .xlsx or .csv file with columns: register_no, dob."""
+    """Accept an .xlsx or .csv file with columns: reg_no, dob, gender, community."""
     filename = file.filename.lower()
     if not (filename.endswith(".xlsx") or filename.endswith(".csv")):
         raise HTTPException(status_code=400, detail="Only .xlsx and .csv files are accepted.")
@@ -180,22 +185,27 @@ async def upload_file(file: UploadFile = File(...)):
             df = pd.read_excel(BytesIO(contents), engine="openpyxl")
             logger.info(f"Parsing Excel file: {file.filename}")
 
-        required_cols = {"reg_no", "dob", "gender"}
+        required_cols = {"reg_no", "dob", "gender", "community"}
         actual_cols = set(df.columns.str.strip().str.lower())
         if not required_cols.issubset(actual_cols):
             raise HTTPException(
                 status_code=400,
-                detail=f"File must have columns: reg_no, dob, gender. Found: {list(df.columns)}",
+                detail=f"File must have columns: reg_no, dob, gender, community. Found: {list(df.columns)}",
             )
 
         df.columns = df.columns.str.strip().str.lower()
 
         students = []
         for idx, row in df.iterrows():
-            reg = str(row["reg_no"]).strip()
+            reg = str(row["reg_no"]).strip() if pd.notna(row["reg_no"]) else ""
+            if not reg:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Row {idx + 1}: Missing 'reg_no'.",
+                )
             dob_raw = row["dob"]
-            gender = str(row["gender"]).strip() if pd.notna(row["gender"]) else "UNKNOWN"
-            community = str(row["community"]).strip() if "community" in row and pd.notna(row["community"]) else "UNKNOWN"
+            gender = str(row["gender"]).strip() if pd.notna(row["gender"]) and str(row["gender"]).strip() else "UNKNOWN"
+            community = str(row["community"]).strip() if pd.notna(row["community"]) and str(row["community"]).strip() else "UNKNOWN"
 
             if isinstance(dob_raw, str):
                 dob_parsed = None
@@ -268,6 +278,7 @@ async def start_scraping():
         log_buffer.clear()
 
     conversation_memory.clear()
+    global_data_store_registry.invalidate()
 
     thread = threading.Thread(target=_scrape_all, daemon=True)
     thread.start()
@@ -465,6 +476,8 @@ async def ask_ai(req: ChatRequest):
             "path": res.get("path"),
             "intent": res.get("intent"),
             "tokens_consumed": res.get("tokens_consumed", 0),
+            "input_tokens": res.get("input_tokens", 0),
+            "output_tokens": res.get("output_tokens", 0),
             "metrics": res.get("latency_ms", {}),
         }
     except Exception as e:
